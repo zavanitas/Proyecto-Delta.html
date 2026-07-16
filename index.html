@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habilitación del Buque - Proyecto Cons. Naval Delta</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- React, ReactDOM, Babel for client-side rendering -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        montserrat: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#030811',
+                            900: '#060f1e',
+                            800: '#0b1a30',
+                            700: '#10233d',
+                            600: '#172f52',
+                            500: '#203d66',
+                        },
+                        petroleum: '#0a6c84',
+                        accentOrange: '#f97316',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #030811;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for sidebar and prompts */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060f1e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #203d66;
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f97316;
+        }
+        .slide-enter {
+            opacity: 0;
+            transform: scale(0.98);
+            transition: all 0.4s ease-out;
+        }
+        .slide-active {
+            opacity: 1;
+            transform: scale(1);
+            transition: all 0.4s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Custom Lucide/FontAwesome replacement component for consistency
+        const Icon = ({ name, className = "" }) => {
+            return <i className={`fa-solid fa-${name} ${className}`}></i>;
+        };
+
+        // Data for all 25 slides
+        const SLIDES_DATA = [
+            {
+                id: 1,
+                stage: "Apertura",
+                title: "HABILITACIÓN DEL BUQUE",
+                subtitle: "Criterios preliminares para el diseño de la habilitación en buques Ferry y de Crucero",
+                desc: "Proyecto de Buques - Cons. Naval Delta. Un balance técnico entre habitabilidad, estabilidad y evacuación reglamentaria.",
+                layout: "hero"
+            },
+            {
+                id: 2,
+                stage: "Apertura",
+                title: "Estructura del Proyecto",
+                subtitle: "Índice secuencial para el desarrollo de la habilitación naval",
+                desc: "Ruta de navegación técnica a lo largo de 24 capítulos divididos en fases analíticas, numéricas y normativas.",
+                layout: "index"
+            },
+            {
+                id: 3,
+                stage: "Fundamentos",
+                title: "1. Introducción y Metodología",
+                subtitle: "El buque como infraestructura flotante compleja y autónoma",
+                desc: "Un desafío multidisciplinar donde las decisiones iniciales de habilitación impactarán la eficiencia y estabilidad por más de dos décadas.",
+                layout: "split-intro"
+            },
+            {
+                id: 4,
+                stage: "Fundamentos",
+                title: "2. Alcance del Anteproyecto",
+                subtitle: "De la misión operativa a la distribución espacial en cubiertas",
+                desc: "Establecer la misión (pasajeros, ruta, clima, nivel) antes de dimensionar. El Ferry prioriza garajes y tránsitos ágiles; el Crucero, hospitalidad y ocio.",
+                layout: "sequence"
+            },
+            {
+                id: 5,
+                stage: "Cálculos de Peso",
+                title: "3. Coeficientes de Peso de Habilitación",
+                subtitle: "Estimaciones preliminares de carga por tipo de zona (kg/m²)",
+                desc: "Las zonas industriales como cocinas (350) y gambuzas (300) concentran cargas elevadas, mientras que los camarotes son más ligeros pero extensos.",
+                layout: "weight-chart"
+            },
+            {
+                id: 6,
+                stage: "Cálculos de Peso",
+                title: "4. Control de Pesos y Estabilidad",
+                subtitle: "La relación crítica entre la altura del centro de gravedad (KG) y la habilitación",
+                desc: "Simulador Interactivo: Pesos altos elevan el centro de gravedad del buque disminuyendo el margen de estabilidad transversal (GM).",
+                layout: "stability-simulator"
+            },
+            {
+                id: 7,
+                stage: "Superficies",
+                title: "5. Estimación de Superficies por Pasajero",
+                subtitle: "Análisis comparativo de ratios (m² / Pasajero) Ferry vs Crucero",
+                desc: "La duración prolongada del viaje en cruceros demanda duplicar el espacio de camarotes (10 m²) y zonas de servicios públicos respecto al Ferry.",
+                layout: "surface-comparison"
+            },
+            {
+                id: 8,
+                stage: "Superficies",
+                title: "6. Interpretación de Datos de Espacio",
+                subtitle: "Pérdidas de geometría real y requerimientos higiénicos inalterables",
+                desc: "Los aseos públicos (0.65 m²) no disminuyen en el Ferry. La superestructura real genera pérdidas espaciales debido a pasillos, mamparos y conductos.",
+                layout: "surface-donut"
+            },
+            {
+                id: 9,
+                stage: "Distribución de Flujos",
+                title: "7. Circulación y Separación de Recorridos",
+                subtitle: "Diseño de tránsitos independientes para evitar interferencias",
+                desc: "Estructura de circulación en red: Pasaje, Tripulación, Servicio Hotelero, Provisiones y Residuos deben fluir de forma independiente y aislada.",
+                layout: "flows-map"
+            },
+            {
+                id: 10,
+                stage: "Distribución de Flujos",
+                title: "8. Regla de Oro: Alimentos y Residuos",
+                subtitle: "Separación total de rutas limpias y rutas sucias",
+                desc: "Simulador Sanitario: Los flujos de provisiones frescas y de basuras nunca deben cruzarse físicamente para salvaguardar la higiene sanitaria a bordo.",
+                layout: "sanitary-flow"
+            },
+            {
+                id: 11,
+                stage: "Normativa de Seguridad",
+                title: "9. Zonas Contra Incendios principales",
+                subtitle: "Compartimentación vertical (SOLAS) y escapes independientes",
+                desc: "La superestructura se segmenta mediante mamparos Clase A. Cada zona vertical debe poseer alternativas de escape independientes hacia botes.",
+                layout: "fire-zones"
+            },
+            {
+                id: 12,
+                stage: "Normativa de Seguridad",
+                title: "10. Criterios para el Diseño de Escaleras",
+                subtitle: "Geometría de evacuación según aforos y ángulos seguros",
+                desc: "Ángulo máximo: 45° para pasaje y 55° para tripulación. Ancho escala desde 712 mm (1-10 personas) hasta 1118 mm para más de 60 evacuados.",
+                layout: "stairs-chart"
+            },
+            {
+                id: 13,
+                stage: "Normativa de Seguridad",
+                title: "11. Dimensionamiento de Puertas",
+                subtitle: "Criterios técnicos comparados: USCG vs Chantiers de l'Atlantique",
+                desc: "La expresión USCG para >50 personas [Ancho = 19.05 * n] genera accesos notablemente más anchos que el ratio lineal francés [10 * n].",
+                layout: "doors-comparison"
+            },
+            {
+                id: 14,
+                stage: "Normativa de Seguridad",
+                title: "12. Zonas de Espera, Reunión y Embarque",
+                subtitle: "Cálculo preliminar de superficies de reunión en escapes",
+                desc: "Cálculo de área: S = N / 10. El análisis secuencial (Chantiers) asegura que descansillos y puertas prevengan cuellos de botella en la salida.",
+                layout: "assembly-zones"
+            },
+            {
+                id: 15,
+                stage: "Programa de Locales",
+                title: "13. Programa de Locales Necesarios",
+                subtitle: "La cuadrícula de espacios obligatorios de habitabilidad y operación",
+                desc: "Estructura de espacios mínimos e imprescindibles ordenados por descanso, alimentación, sanidad y sistemas técnicos de seguridad.",
+                layout: "needed-locals"
+            },
+            {
+                id: 16,
+                stage: "Programa de Locales",
+                title: "14. Análisis de Locales Opcionales",
+                subtitle: "Incorporación de espacios de valor añadido y criterios de viabilidad",
+                desc: "La inserción de piscinas, bibliotecas o ascensores requiere evaluar exhaustivamente su peso alto, consumo de potencia y exigencia de tripulación.",
+                layout: "optional-locals"
+            },
+            {
+                id: 17,
+                stage: "Programa de Locales",
+                title: "15. Matriz de Relaciones Funcionales",
+                subtitle: "Mapa de calor de cercanía óptima entre dependencias navales",
+                desc: "Matriz Interactiva: Pulse los cruces para analizar la conveniencia de proximidad, asilamiento acústico o separación sanitaria de locales.",
+                layout: "matrix-proximity"
+            },
+            {
+                id: 18,
+                stage: "Especialización Ferry",
+                title: "16. Configuración de Garajes de Carga",
+                subtitle: "Gálibos, dimensiones de calles y seguridad en buques Ferry",
+                desc: "Alturas libres de camiones y trailers fijadas en 4.5 m con anchos de calle estándar de 3.0 m. Afecta directamente al puntal y la ventilación.",
+                layout: "garage-blueprint"
+            },
+            {
+                id: 19,
+                stage: "Caso Práctico",
+                title: "17. Aplicación: Superficies de Proyecto",
+                subtitle: "Estimación matemática interactiva para un Ferry de Pasajeros",
+                desc: "Ingrese la cantidad de pasajeros para aplicar los coeficientes preliminares y obtener instantáneamente el cuadro de áreas de habilitación.",
+                layout: "surface-calculator"
+            },
+            {
+                id: 20,
+                stage: "Caso Práctico",
+                title: "18. Aplicación: Balance de Pesos",
+                subtitle: "De dimensiones espaciales a toneladas de desplazamiento métrico",
+                desc: "Cálculo de masa total de habilitación para el caso base: un ferry de 300 pasajeros arroja un estimado preliminar de 221.4 toneladas.",
+                layout: "weight-calculator"
+            },
+            {
+                id: 21,
+                stage: "Caso Práctico",
+                title: "19. Aplicación: Cadena de Evacuación",
+                subtitle: "Comprobación de continuidad en una vía de escape para 80 personas",
+                desc: "Visualización de la ruta continua de salida: Puerta de evacuación de 1524 mm -> Zona de reunión de 8 m² -> Escalera de escape de 1118 mm.",
+                layout: "evacuation-timeline"
+            },
+            {
+                id: 22,
+                stage: "Psicología & Estética",
+                title: "20. Psicología Ambiental e Iluminación",
+                subtitle: "Percepción espacial en habitáculos cerrados y pasillos largos",
+                desc: "El color claro y la luz indirecta dirigida a mamparos ensanchan ópticamente. Moquetas reducen la fatiga pero requieren alta retardación al fuego.",
+                layout: "psychology-cards"
+            },
+            {
+                id: 23,
+                stage: "Metodología",
+                title: "21. Secuencia de Trabajo del Diseñador",
+                subtitle: "Mapa de ruta metodológico del proyecto de habilitación",
+                desc: "Las 6 etapas de diseño en un flujo interactivo cerrado, desde la definición del contrato del armador hasta la aprobación final del astillero.",
+                layout: "designer-roadmap"
+            },
+            {
+                id: 24,
+                stage: "Metodología",
+                title: "22. Recomendaciones Generales de Proyecto",
+                subtitle: "Pautas de buena práctica para ingenieros y arquitectos navales",
+                desc: "Controlar permanentemente el balance de pesos altos, separar flujos industriales, evitar pasillos ciegos e integrar montantes (HVAC) desde el inicio.",
+                layout: "recommendations-grid"
+            },
+            {
+                id: 25,
+                stage: "Cierre",
+                title: "23, 24. Conclusiones y Referencias",
+                subtitle: "El buque como sistema técnico unificado y bibliografía clásica",
+                desc: "La habilitación no es cosmética, es ingeniería de habitabilidad. Fuente principal: 'Habilitación del buque' (González de Lema, 2007).",
+                layout: "conclusions"
+            }
+        ];
+
+        function App() {
+            const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+            const [sidebarOpen, setSidebarOpen] = useState(true);
+            
+            // Interactive states for live widgets
+            const [stabilityKG, setStabilityKG] = useState(4.2); // Center of gravity height
+            const [sanitaryStep, setSanitaryStep] = useState('clean'); // clean vs dirty
+            const [activeMatrixCell, setActiveMatrixCell] = useState(null);
+            const [calcPassengers, setCalcPassengers] = useState(300);
+
+            const totalSlides = SLIDES_DATA.length;
+            const currentSlide = SLIDES_DATA[currentSlideIndex];
+
+            // Keyboard navigation
+            useEffect(() => {
+                const handleKeyDown = (e) => {
+                    if (e.key === "ArrowRight" || e.key === " ") {
+                        nextSlide();
+                    } else if (e.key === "ArrowLeft") {
+                        prevSlide();
+                    }
+                };
+                window.addEventListener("keydown", handleKeyDown);
+                return () => window.removeEventListener("keydown", handleKeyDown);
+            }, [currentSlideIndex]);
+
+            const nextSlide = () => {
+                if (currentSlideIndex < totalSlides - 1) {
+                    setCurrentSlideIndex(currentSlideIndex + 1);
+                }
+            };
+
+            const prevSlide = () => {
+                if (currentSlideIndex > 0) {
+                    setCurrentSlideIndex(currentSlideIndex - 1);
+                }
+            };
+
+            const selectSlide = (index) => {
+                setCurrentSlideIndex(index);
+            };
+
+            // Custom dynamic calculations based on book formulas
+            const calculatedAreas = {
+                accommodation: calcPassengers * 5,
+                publicSpaces: calcPassengers * 4,
+                provision: calcPassengers * 0.5,
+                hotelService: calcPassengers * 0.4,
+                publicToilets: calcPassengers * 0.65,
+                cafeBar: calcPassengers * 0.7,
+                dining: calcPassengers * 1.4,
+                galley: calcPassengers * 0.5,
+                linen: calcPassengers * 0.3,
+            };
+
+            const totalArea = Object.values(calculatedAreas).reduce((a, b) => a + b, 0);
+
+            // Dynamic weights corresponding to computed surfaces
+            const calculatedWeights = {
+                crewCabins: { area: Math.round(calcPassengers * 0.8), coef: 120, weight: Math.round((calcPassengers * 0.8 * 120) / 100) / 10 },
+                passCabins: { area: calculatedAreas.accommodation, coef: 100, weight: Math.round((calculatedAreas.accommodation * 100) / 100) / 10 },
+                galley: { area: calculatedAreas.galley, coef: 350, weight: Math.round((calculatedAreas.galley * 350) / 100) / 10 },
+                provision: { area: calculatedAreas.provision, coef: 300, weight: Math.round((calculatedAreas.provision * 300) / 100) / 10 },
+                saloons: { area: Math.round(calculatedAreas.publicSpaces * 0.35), coef: 125, weight: Math.round((calculatedAreas.publicSpaces * 0.35 * 125) / 100) / 10 },
+                shops: { area: Math.round(calcPassengers * 0.33), coef: 130, weight: Math.round((calcPassengers * 0.33 * 130) / 100) / 10 },
+                laundry: { area: Math.round(calculatedAreas.linen * 0.33), coef: 250, weight: Math.round((calculatedAreas.linen * 0.33 * 250) / 100) / 10 },
+                tiles: { area: Math.round(calculatedAreas.publicToilets + calculatedAreas.galley), coef: 20.5, weight: Math.round(((calculatedAreas.publicToilets + calculatedAreas.galley) * 20.5) / 100) / 10 }
+            };
+
+            const totalWeight = Object.values(calculatedWeights).reduce((sum, item) => sum + item.weight, 0).toFixed(1);
+
+            return (
+                <div className="flex h-screen bg-navy-950 text-[#f0f4f8] overflow-hidden">
+                    {/* SIDEBAR NAVIGATION PANEL */}
+                    <div className={`${sidebarOpen ? 'w-80' : 'w-0'} bg-navy-900 border-r border-slate-800 transition-all duration-300 flex flex-col z-20`}>
+                        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-lg bg-accentOrange flex items-center justify-center text-white font-bold text-sm">Δ</div>
+                                <div>
+                                    <h2 className="font-montserrat font-bold text-sm tracking-wide text-white">CONSTRUCTORA DELTA</h2>
+                                    <p className="text-[10px] text-slate-400">Ingeniería & Diseño Naval</p>
+                                </div>
+                            </div>
+                            <button onClick={() => setSidebarOpen(false)} className="text-slate-400 hover:text-accentOrange">
+                                <Icon name="chevron-left" />
+                            </button>
+                        </div>
+                        
+                        <div className="flex-1 overflow-y-auto p-4 space-y-1">
+                            {SLIDES_DATA.map((slide, idx) => {
+                                const isActive = currentSlideIndex === idx;
+                                return (
+                                    <button
+                                        key={slide.id}
+                                        onClick={() => selectSlide(idx)}
+                                        className={`w-full text-left px-3 py-2 rounded-lg flex items-start gap-3 transition-all ${
+                                            isActive 
+                                                ? 'bg-navy-800 text-white border-l-4 border-accentOrange' 
+                                                : 'text-slate-400 hover:bg-navy-800/50 hover:text-white'
+                                        }`}
+                                    >
+                                        <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${
+                                            isActive ? 'bg-accentOrange text-white' : 'bg-navy-700 text-slate-300'
+                                        }`}>
+                                            {slide.id < 10 ? `0${slide.id}` : slide.id}
+                                        </span>
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-xs font-semibold uppercase tracking-wider text-accentOrange opacity-80">{slide.stage}</p>
+                                            <p className="text-[12.5px] font-medium truncate text-slate-200">{slide.title}</p>
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <div className="p-4 border-t border-slate-800 bg-navy-950/50 text-center">
+                            <p className="text-[10.5px] text-slate-500">Capítulo VII: "Proyecto de Buques"</p>
+                            <p className="text-[10px] text-slate-600">Universidad de A Coruña (2007)</p>
+                        </div>
+                    </div>
+
+                    {/* MAIN SLIDESHOW WORKSPACE */}
+                    <div className="flex-1 flex flex-col relative bg-[#040a16] overflow-hidden">
+                        
+                        {/* HEADER BUTTONS & METRICS */}
+                        <div className="h-14 border-b border-slate-800/80 px-6 flex items-center justify-between bg-navy-900/60 z-10">
+                            <div className="flex items-center gap-4">
+                                {!sidebarOpen && (
+                                    <button onClick={() => setSidebarOpen(true)} className="p-2 rounded bg-navy-800 text-slate-300 hover:bg-navy-700 hover:text-white">
+                                        <Icon name="bars" />
+                                    </button>
+                                )}
+                                <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold bg-navy-800 px-3 py-1 rounded">
+                                    Fase Actual: <strong className="text-accentOrange ml-1">{currentSlide.stage}</strong>
+                                </span>
+                            </div>
+                            
+                            <div className="flex items-center gap-6">
+                                <span className="text-xs text-slate-400 font-mono">
+                                    DIAPOSITIVA <strong className="text-white text-sm">{currentSlide.id}</strong> DE 25
+                                </span>
+                                <div className="flex gap-2">
+                                    <button onClick={prevSlide} disabled={currentSlideIndex === 0} className="w-8 h-8 rounded bg-navy-800 hover:bg-navy-700 disabled:opacity-30 disabled:hover:bg-navy-800 transition flex items-center justify-center">
+                                        <Icon name="arrow-left" />
+                                    </button>
+                                    <button onClick={nextSlide} disabled={currentSlideIndex === totalSlides - 1} className="w-8 h-8 rounded bg-navy-800 hover:bg-navy-700 disabled:opacity-30 disabled:hover:bg-navy-800 transition flex items-center justify-center">
+                                        <Icon name="arrow-right" />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* PROGRESS BAR */}
+                        <div className="h-1 w-full bg-navy-900">
+                            <div 
+                                className="h-full bg-accentOrange transition-all duration-300"
+                                style={{ width: `${((currentSlideIndex + 1) / totalSlides) * 100}%` }}
+                            ></div>
+                        </div>
+
+                        {/* SLIDE INNER WORKSPACE */}
+                        <div className="flex-1 p-10 flex items-center justify-center overflow-y-auto">
+                            <div className="w-full max-w-6xl h-full flex flex-col justify-between slide-active">
+                                
+                                {/* TOP BLOCK (SLIDE TITLE & ACTION LABEL) */}
+                                <div className="mb-6">
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <span className="h-2 w-2 rounded-full bg-accentOrange"></span>
+                                        <span className="text-xs uppercase tracking-widest text-slate-400 font-bold font-mono">CONGRESO MUNDIAL DE INGENIERÍA NAVAL 2026</span>
+                                    </div>
+                                    <h1 className="text-3xl md:text-4xl font-montserrat font-bold text-white leading-tight uppercase tracking-tight">
+                                        {currentSlide.title}
+                                    </h1>
+                                    <p className="text-base md:text-lg text-slate-300 mt-1 font-light border-l-2 border-accentOrange pl-3">
+                                        {currentSlide.subtitle}
+                                    </p>
+                                </div>
+
+                                {/* CENTER BLOCK (DYNAMIC COMPOSITION CONTENT BASED ON LAYOUT) */}
+                                <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-8 items-center min-h-0">
+                                    
+                                    {/* LAYOUT: HERO PORTADA */}
+                                    {currentSlide.layout === "hero" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-7 flex flex-col justify-center space-y-6">
+                                                <div className="text-slate-400 text-sm font-semibold tracking-wider uppercase bg-navy-800/40 p-3 rounded-lg border border-slate-800 max-w-max">
+                                                    <Icon name="anchor" className="text-accentOrange mr-2" />
+                                                    PROYECTO ACADÉMICO DE ALTO NIVEL
+                                                </div>
+                                                <p className="text-lg md:text-xl text-slate-300 leading-relaxed font-light">
+                                                    El proyecto de un buque representa uno de los desafíos de ingeniería multidisciplinar más complejos de la industria. Un buque es una planta de energía y una comunidad operativa autónoma en alta mar.
+                                                </p>
+                                                <div className="grid grid-cols-2 gap-4 pt-4">
+                                                    <div className="bg-navy-800/40 border border-slate-800 p-4 rounded-xl">
+                                                        <h4 className="text-accentOrange font-bold text-lg">Habilitación</h4>
+                                                        <p className="text-xs text-slate-400 mt-1">Planificación integral de pesos, volúmenes de cabina y servicios.</p>
+                                                    </div>
+                                                    <div className="bg-navy-800/40 border border-slate-800 p-4 rounded-xl">
+                                                        <h4 className="text-accentOrange font-bold text-lg">Seguridad</h4>
+                                                        <p className="text-xs text-slate-400 mt-1">Cálculos rigurosos de evacuación de personas y control contra incendios.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="md:col-span-5 relative flex items-center justify-center">
+                                                <div className="w-full h-80 rounded-2xl border border-slate-800 bg-navy-900/40 flex items-center justify-center p-6 relative overflow-hidden backdrop-blur-md">
+                                                    {/* Blueprint overlay effect */}
+                                                    <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] opacity-20"></div>
+                                                    <div className="relative z-10 text-center space-y-4">
+                                                        <Icon name="ship" className="text-6xl text-accentOrange animate-pulse" />
+                                                        <div className="border-t border-slate-800 pt-4">
+                                                            <p className="text-xs font-mono text-slate-400">INTEGRANTES DEL PROYECTO</p>
+                                                            <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-2 text-[11px] text-slate-300 font-mono">
+                                                                <span>Calvo J.</span> <span>García A.</span>
+                                                                <span>Noriega A.</span> <span>Rodríguez C.</span>
+                                                                <span>Zavala H.</span> <span>Zavala L.</span>
+                                                            </div>
+                                                            <p className="text-[10px] text-slate-500 mt-3 border-t border-slate-800/50 pt-2">Docente: Ing. Daniel Comisso</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: INDEX ESTRUCTURA */}
+                                    {currentSlide.layout === "index" && (
+                                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-6 h-full items-stretch">
+                                            <div className="bg-navy-900/50 border border-slate-800/60 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <div className="w-10 h-10 rounded-lg bg-navy-800 flex items-center justify-center text-accentOrange font-bold mb-4">I</div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Fase de Fundamentos</h3>
+                                                    <p className="text-xs text-slate-400 leading-relaxed">
+                                                        Establecimiento de las misiones comerciales y metodológicas de diseño en la habilitación del buque.
+                                                    </p>
+                                                </div>
+                                                <ul className="text-xs text-slate-300 font-mono space-y-1.5 mt-4 border-t border-slate-800 pt-4">
+                                                    <li>• Cap. 1: Introducción y Metodología</li>
+                                                    <li>• Cap. 2: Alcance del Proyecto</li>
+                                                    <li>• Cap. 3-4: Control de Pesos</li>
+                                                    <li>• Cap. 5-6: Estimación de Superficies</li>
+                                                </ul>
+                                            </div>
+                                            <div className="bg-navy-900/50 border border-slate-800/60 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <div className="w-10 h-10 rounded-lg bg-navy-800 flex items-center justify-center text-accentOrange font-bold mb-4">II</div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Fase Operativa & Flujos</h3>
+                                                    <p className="text-xs text-slate-400 leading-relaxed">
+                                                        Cálculo de circulación interna, tránsitos de personal y seguridad contra incendios según normas SOLAS.
+                                                    </p>
+                                                </div>
+                                                <ul className="text-xs text-slate-300 font-mono space-y-1.5 mt-4 border-t border-slate-800 pt-4">
+                                                    <li>• Cap. 7-8: Circulación de Alimentos</li>
+                                                    <li>• Cap. 9: Zonas contra Incendios</li>
+                                                    <li>• Cap. 10: Diseño de Escaleras</li>
+                                                    <li>• Cap. 11-12: Anchos de Puertas / Espera</li>
+                                                </ul>
+                                            </div>
+                                            <div className="bg-navy-900/50 border border-slate-800/60 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <div className="w-10 h-10 rounded-lg bg-navy-800 flex items-center justify-center text-accentOrange font-bold mb-4">III</div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Fase de Aplicación Técnica</h3>
+                                                    <p className="text-xs text-slate-400 leading-relaxed">
+                                                        Programa de locales (necesarios/opcionales), cálculo numérico de un ferry de 300 pax y análisis estético.
+                                                    </p>
+                                                </div>
+                                                <ul className="text-xs text-slate-300 font-mono space-y-1.5 mt-4 border-t border-slate-800 pt-4">
+                                                    <li>• Cap. 13-15: Relaciones Funcionales</li>
+                                                    <li>• Cap. 16: Garajes de Carga (Ferry)</li>
+                                                    <li>• Cap. 17-19: Ejemplos Prácticos</li>
+                                                    <li>• Cap. 20-24: Decoración y Cierre</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: SPLIT INTRO */}
+                                    {currentSlide.layout === "split-intro" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-6 flex flex-col justify-center space-y-4">
+                                                <h3 className="font-montserrat font-bold text-2xl text-accentOrange">Criterios Generales</h3>
+                                                <p className="text-sm text-slate-300 leading-relaxed">
+                                                    El diseño moderno de buques busca equilibrar la eficiencia hidrodinámica, el estricto cumplimiento reglamentario de la autoridad internacional de bandera y la optimización de los espacios interiores.
+                                                </p>
+                                                <blockquote className="border-l-4 border-accentOrange pl-4 py-2 my-2 bg-navy-900/40 text-xs italic text-slate-400 rounded-r-lg">
+                                                    "Una decisión errónea en las fases iniciales del diseño afectará de forma irreversible la capacidad de carga y combustible por más de 20 años de explotación útil."
+                                                </blockquote>
+                                            </div>
+                                            <div className="md:col-span-6 bg-navy-900/40 border border-slate-800/80 p-6 rounded-2xl">
+                                                <h4 className="text-sm font-semibold tracking-wider text-white uppercase mb-4">MÉTODO DE ANTEPROYECTO</h4>
+                                                <div className="space-y-3 font-mono text-xs text-slate-300">
+                                                    <div className="flex gap-3 items-center bg-navy-950 p-2.5 rounded-lg border border-slate-800">
+                                                        <span className="text-accentOrange font-bold">A</span>
+                                                        <span><strong>Análisis de Antecedentes:</strong> Revisión de buques similares construidos bajo clasificaciones de alto nivel.</span>
+                                                    </div>
+                                                    <div className="flex gap-3 items-center bg-navy-950 p-2.5 rounded-lg border border-slate-800">
+                                                        <span className="text-accentOrange font-bold">B</span>
+                                                        <span><strong>Tanteo Numérico:</strong> Uso de coeficientes medios para anticipar las variables estructurales iniciales.</span>
+                                                    </div>
+                                                    <div className="flex gap-3 items-center bg-navy-950 p-2.5 rounded-lg border border-slate-800">
+                                                        <span className="text-accentOrange font-bold">C</span>
+                                                        <span><strong>Refinamiento Iterativo:</strong> Corrección cruzada constante de pesos, estabilidad e hidráulica.</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: SEQUENCE FLOW */}
+                                    {currentSlide.layout === "sequence" && (
+                                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-6 gap-4">
+                                            {[
+                                                { num: 1, title: "Misión del Buque", desc: "Definir ruta, pasajeros, tripulación y gálibos operativos." },
+                                                { num: 2, title: "Superficies y Pesos", desc: "Estimar áreas (m²) y pesos (t) con coeficientes de referencia." },
+                                                { num: 3, title: "Distribución Interior", desc: "Ubicar dependencias de servicio y separar flujos." },
+                                                { num: 4, title: "Zonificación C.I.", desc: "Definir zonas contra incendios, troncos de escape y escaleras." },
+                                                { num: 5, title: "Accesos y Espera", desc: "Comprobar anchos libres de puertas y áreas de reunión." },
+                                                { num: 6, title: "Estabilidad y Costo", desc: "Cierre de bucle y comprobación de parámetros de diseño." }
+                                            ].map((fase) => (
+                                                <div key={fase.num} className="bg-navy-900/40 border border-slate-800 p-4 rounded-xl flex flex-col justify-between hover:border-accentOrange/50 transition duration-300">
+                                                    <div>
+                                                        <span className="text-2xl font-bold text-accentOrange/40 font-mono">0{fase.num}</span>
+                                                        <h4 className="font-semibold text-sm text-white mt-2 mb-1">{fase.title}</h4>
+                                                    </div>
+                                                    <p className="text-[11px] text-slate-400 leading-snug mt-2 border-t border-slate-800/60 pt-2">{fase.desc}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: WEIGHTS HORIZONTAL BAR CHART */}
+                                    {currentSlide.layout === "weight-chart" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-7 space-y-3">
+                                                {[
+                                                    { name: "Cocina Industrial", value: 350, bg: "from-orange-600 to-orange-500" },
+                                                    { name: "Gambuza / Almacén Frío", value: 300, bg: "from-sky-600 to-sky-500" },
+                                                    { name: "Lavandería Técnica", value: 250, bg: "from-sky-700 to-sky-600" },
+                                                    { name: "Locales Comerciales (Tiendas)", value: 130, bg: "from-navy-600 to-navy-500" },
+                                                    { name: "Salones de Pasaje", value: 125, bg: "from-navy-600 to-navy-500" },
+                                                    { name: "Camarotes de Tripulación", value: 120, bg: "from-navy-700 to-navy-600" },
+                                                    { name: "Camarotes de Pasaje", value: 100, bg: "from-navy-700 to-navy-600" }
+                                                ].map((bar, i) => (
+                                                    <div key={i} className="space-y-1">
+                                                        <div className="flex justify-between text-xs font-mono">
+                                                            <span className="text-slate-300">{bar.name}</span>
+                                                            <span className="text-accentOrange font-bold">{bar.value} kg/m²</span>
+                                                        </div>
+                                                        <div className="h-4 w-full bg-navy-900 rounded-full overflow-hidden border border-slate-800/60">
+                                                            <div 
+                                                                className={`h-full bg-gradient-to-r ${bar.bg} rounded-full`}
+                                                                style={{ width: `${(bar.value / 350) * 100}%` }}
+                                                            ></div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="md:col-span-5 bg-navy-900/50 border border-slate-800/80 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Comportamiento del Peso</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed space-y-2">
+                                                        <span>Las cocinas y gambuzas registran valores elevados porque concentran maquinaria pesada, tuberías, agua, almacenamiento y revestimientos fáciles de lavar.</span>
+                                                        <br /><br />
+                                                        <span>Los camarotes y salones son ligeros por metro cuadrado individual, pero al ocupar áreas sumamente extensas en la superestructura, un error decimal de estimación se convierte en toneladas que comprometerán la hidrodinámica del buque.</span>
+                                                    </p>
+                                                </div>
+                                                <div className="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-400 flex items-center gap-2">
+                                                    <Icon name="info-circle" className="text-accentOrange" />
+                                                    <span>Nota: Pavimento cerámico adicional suma +20.5 kg/m².</span>
+                                                </div>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: STABILITY SIMULATOR */}
+                                    {currentSlide.layout === "stability-simulator" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-6 bg-navy-900/40 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between h-full">
+                                                <div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-4">Variables de Estabilidad</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed mb-6">
+                                                        Ajuste la altura vertical del centro de gravedad (KG) de los equipos de habilitación para simular el impacto en la altura metacéntrica (GM) que rige la estabilidad transversal del buque.
+                                                    </p>
+                                                    
+                                                    {/* Slider Control */}
+                                                    <div className="space-y-4 bg-navy-950 p-4 rounded-xl border border-slate-800/80">
+                                                        <div className="flex justify-between text-xs font-mono">
+                                                            <span>Altura KG de Habilitación:</span>
+                                                            <span className="text-accentOrange font-bold">{stabilityKG} m</span>
+                                                        </div>
+                                                        <input 
+                                                            type="range" 
+                                                            min="3.0" 
+                                                            max="6.5" 
+                                                            step="0.1"
+                                                            value={stabilityKG} 
+                                                            onChange={(e) => setStabilityKG(parseFloat(e.target.value))}
+                                                            className="w-full accent-accentOrange"
+                                                        />
+                                                        <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                                                            <span>3.0m (Cubiertas Bajas)</span>
+                                                            <span>6.5m (Cubiertas Altas)</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="grid grid-cols-2 gap-4 mt-6">
+                                                    <div className="bg-navy-950 border border-slate-800 p-3 rounded-lg text-center">
+                                                        <p className="text-[10px] text-slate-400 font-mono uppercase">Metacentro (GM) Estimado</p>
+                                                        <p className={`text-xl font-bold mt-1 font-mono ${
+                                                            (7.5 - stabilityKG) < 1.8 ? 'text-red-500' : 'text-emerald-400'
+                                                        }`}>
+                                                            {(7.5 - stabilityKG).toFixed(2)} m
+                                                        </p>
+                                                    </div>
+                                                    <div className="bg-navy-950 border border-slate-800 p-3 rounded-lg text-center flex flex-col justify-center">
+                                                        <p className="text-[10px] text-slate-400 font-mono uppercase">ESTADO DE ROLIDO</p>
+                                                        <span className={`text-xs font-bold mt-1 ${
+                                                            (7.5 - stabilityKG) < 1.8 ? 'text-red-500 animate-pulse' : 'text-emerald-400'
+                                                        }`}>
+                                                            {(7.5 - stabilityKG) < 1.8 ? 'CRÍTICO: INESTABLE' : 'ESTABLE (OK)'}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="md:col-span-6 relative flex items-center justify-center">
+                                                {/* Vessel Stability Diagram */}
+                                                <div className="w-full h-80 rounded-2xl border border-slate-800 bg-navy-950 flex flex-col items-center justify-center p-6 relative overflow-hidden">
+                                                    <div className="absolute top-4 left-4 text-xs font-mono text-slate-500">Corte Sección Transversal</div>
+                                                    <svg width="240" height="200" viewBox="0 0 240 200" className="relative z-10">
+                                                        {/* Sea Level */}
+                                                        <line x1="10" y1="130" x2="230" y2="130" stroke="#0a6c84" strokeWidth="2" strokeDasharray="5,5" />
+                                                        
+                                                        {/* Vessel Hull */}
+                                                        <path d="M 40 40 L 40 140 Q 40 180 80 180 L 160 180 Q 200 180 200 140 L 200 40 Z" fill="none" stroke="#fff" strokeWidth="2" />
+                                                        
+                                                        {/* Centerline */}
+                                                        <line x1="120" y1="20" x2="120" y2="190" stroke="#718096" strokeWidth="1" strokeDasharray="3,3" />
+
+                                                        {/* Metacenter Point M (constant reference) */}
+                                                        <circle cx="120" cy="50" r="4" fill="#38bdf8" />
+                                                        <text x="130" y="54" fill="#38bdf8" className="text-xs font-mono">M</text>
+
+                                                        {/* Center of Buoyancy B (constant reference) */}
+                                                        <circle cx="120" cy="150" r="4" fill="#34d399" />
+                                                        <text x="130" y="154" fill="#34d399" className="text-xs font-mono">B</text>
+
+                                                        {/* Center of Gravity G (dynamic based on slider) */}
+                                                        <circle cx="120" cy={140 - (stabilityKG * 15)} r="5" fill="#f97316" className="transition-all duration-300" />
+                                                        <text x="132" y={144 - (stabilityKG * 15)} fill="#f97316" className="text-xs font-mono font-bold transition-all duration-300">G</text>
+
+                                                        {/* Stability indicators */}
+                                                        <line x1="120" y1="50" x2="120" y2={140 - (stabilityKG * 15)} stroke="#f97316" strokeWidth="2" className="transition-all duration-300" />
+                                                    </svg>
+                                                    <div className="absolute bottom-4 text-center">
+                                                        <p className="text-[10px] text-slate-500 font-mono">A mayor elevación del punto G (Foco de Habilitación Alta), disminuye el par estabilizador GM.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: SURFACE COMPARISON */}
+                                    {currentSlide.layout === "surface-comparison" && (
+                                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-2 gap-6 h-full items-stretch">
+                                            {/* Crucero Card */}
+                                            <div className="bg-navy-900/50 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <div className="flex justify-between items-center mb-4">
+                                                        <span className="text-xs uppercase tracking-widest text-[#38bdf8] font-bold">BUQUE DE CRUCERO</span>
+                                                        <Icon name="hotel" className="text-xl text-[#38bdf8]" />
+                                                    </div>
+                                                    <h3 className="font-montserrat font-bold text-2xl text-white mb-4">Enfoque Hotelería Premium</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed mb-6">
+                                                        Pensado para viajes prolongados en mar abierto. La habilitación asume el protagonismo operativo total para garantizar el máximo nivel de confort y recreación.
+                                                    </p>
+                                                    <div className="grid grid-cols-2 gap-3 font-mono text-xs">
+                                                        <div className="bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <p className="text-[10px] text-slate-500">ZONA ACOMODACIÓN</p>
+                                                            <p className="text-sm font-bold text-white mt-1">10.0 m² / Pasajero</p>
+                                                        </div>
+                                                        <div className="bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <p className="text-[10px] text-slate-500">ESPACIOS PÚBLICOS</p>
+                                                            <p className="text-sm font-bold text-white mt-1">7.0 m² / Pasajero</p>
+                                                        </div>
+                                                        <div className="bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <p className="text-[10px] text-slate-500">PROVISIONES / COCINA</p>
+                                                            <p className="text-sm font-bold text-white mt-1">3.0 m² / Pasajero</p>
+                                                        </div>
+                                                        <div className="bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <p className="text-[10px] text-slate-500">SERVICIOS DE HOTEL</p>
+                                                            <p className="text-sm font-bold text-white mt-1">1.0 m² / Pasajero</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            {/* Ferry Card */}
+                                            <div className="bg-navy-900/50 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <div className="flex justify-between items-center mb-4">
+                                                        <span className="text-xs uppercase tracking-widest text-accentOrange font-bold">BUQUE FERRY (TRANSBORDADOR)</span>
+                                                        <Icon name="truck-fast" className="text-xl text-accentOrange" />
+                                                    </div>
+                                                    <h3 className="font-montserrat font-bold text-2xl text-white mb-4">Enfoque Tránsito y Carga</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed mb-6">
+                                                        Pensado para cruces rápidos y tránsito interurbano. Espacios compactos, priorizando garajes de vehículos y la agilidad de los flujos de evacuación.
+                                                    </p>
+                                                    <div className="grid grid-cols-2 gap-3 font-mono text-xs">
+                                                        <div className="bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <p className="text-[10px] text-slate-500">ZONA ACOMODACIÓN</p>
+                                                            <p className="text-sm font-bold text-accentOrange mt-1">5.0 m² / Pasajero</p>
+                                                        </div>
+                                                        <div className="bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <p className="text-[10px] text-slate-500">ESPACIOS PÚBLICOS</p>
+                                                            <p className="text-sm font-bold text-accentOrange mt-1">4.0 m² / Pasajero</p>
+                                                        </div>
+                                                        <div className="bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <p className="text-[10px] text-slate-500">PROVISIONES / COCINA</p>
+                                                            <p className="text-sm font-bold text-accentOrange mt-1">1.0 m² / Pasajero</p>
+                                                        </div>
+                                                        <div className="bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <p className="text-[10px] text-slate-500">SERVICIOS DE HOTEL</p>
+                                                            <p className="text-sm font-bold text-accentOrange mt-1">0.4 m² / Pasajero</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: SURFACE DONUT INFO */}
+                                    {currentSlide.layout === "surface-donut" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-5 relative flex items-center justify-center">
+                                                <div className="w-full h-80 rounded-2xl border border-slate-800 bg-navy-950 flex flex-col items-center justify-center p-6 relative">
+                                                    {/* Donut graphic */}
+                                                    <svg width="200" height="200" viewBox="0 0 200 200">
+                                                        {/* Gray base circle */}
+                                                        <circle cx="100" cy="100" r="70" fill="none" stroke="#0b1a30" strokeWidth="24" />
+                                                        {/* Segment Acomodacion 50% */}
+                                                        <circle cx="100" cy="100" r="70" fill="none" stroke="#38bdf8" strokeWidth="24" strokeDasharray="440" strokeDashoffset="220" transform="rotate(-90 100 100)" />
+                                                        {/* Segment Espacios Publicos 35% */}
+                                                        <circle cx="100" cy="100" r="70" fill="none" stroke="#f97316" strokeWidth="24" strokeDasharray="440" strokeDashoffset="310" transform="rotate(90 100 100)" />
+                                                        {/* Segment Servicios 15% */}
+                                                        <circle cx="100" cy="100" r="70" fill="none" stroke="#0a6c84" strokeWidth="24" strokeDasharray="440" strokeDashoffset="374" transform="rotate(216 100 100)" />
+                                                        
+                                                        <circle cx="100" cy="100" r="50" fill="#060f1e" />
+                                                        <text x="100" y="105" textAnchor="middle" fill="#fff" className="text-xs font-bold font-mono">100% ÁREA</text>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <div className="md:col-span-7 space-y-4">
+                                                <h3 className="font-montserrat font-bold text-xl text-white">Análisis de Módulo y Pérdidas</h3>
+                                                <p className="text-xs text-slate-300 leading-relaxed">
+                                                    Ciertos requerimientos de higiene biológica no son reducibles por el tipo de buque. Los <strong>aseos públicos (0.65 m²)</strong> se mantienen constantes tanto en ferries como cruceros ya que obedecen a un umbral higiénico mínimo insoslayable.
+                                                </p>
+                                                <div className="grid grid-cols-2 gap-4 pt-2">
+                                                    <div className="bg-navy-900/40 border border-slate-800 p-3.5 rounded-xl font-mono text-xs">
+                                                        <p className="text-accentOrange font-bold">Comedores de Pasaje</p>
+                                                        <p className="text-[11px] text-slate-400 mt-1">Crucero: 1.6 m² | Ferry: 1.4 m². Se mantienen próximos por la necesidad de absorber turnos con picos elevados de ocupación.</p>
+                                                    </div>
+                                                    <div className="bg-navy-900/40 border border-slate-800 p-3.5 rounded-xl font-mono text-xs">
+                                                        <p className="text-accentOrange font-bold">Reserva de Aire (HVAC)</p>
+                                                        <p className="text-[11px] text-slate-400 mt-1">El proyectista debe apartar un 4% del área habitable para ductos y conductos técnicos de climatización.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: CIRCULATION & SEGREGATION ROUTEMAP */}
+                                    {currentSlide.layout === "flows-map" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-5 space-y-4">
+                                                <p className="text-xs text-slate-300 leading-relaxed">
+                                                    La circulación de un buque se define como una red de flujos superpuestos pero estrictamente aislados. Los cruces de tránsitos de personal de servicio con pasajeros de alto standing devalúan la experiencia de lujo, y el cruce con evacuación compromete la seguridad nacional o internacional.
+                                                </p>
+                                                <div className="space-y-2 border-l-2 border-accentOrange pl-4">
+                                                    <p className="text-xs text-slate-400"><strong className="text-white">Pasillos ciegos (Culos de Saco):</strong> Su presencia está prohibida o rigurosamente limitada según SOLAS para prevenir embotellamientos.</p>
+                                                    <p className="text-xs text-slate-400"><strong className="text-white">Tránsito de tripulación:</strong> Rutas que no interfieran con pasajeros, preferiblemente no expuestos a la intemperie.</p>
+                                                </div>
+                                            </div>
+                                            <div className="md:col-span-7 bg-navy-950 border border-slate-800 p-6 rounded-2xl relative overflow-hidden">
+                                                <div className="absolute top-4 left-4 text-xs font-mono text-slate-500">Esquema Red de Tránsitos</div>
+                                                <div className="grid grid-cols-2 gap-4 font-mono text-xs pt-4">
+                                                    <div className="p-3 rounded-lg border border-emerald-900/40 bg-emerald-950/10 text-emerald-400">
+                                                        <Icon name="users" className="mr-2" /> Pasajeros (Placer)
+                                                    </div>
+                                                    <div className="p-3 rounded-lg border border-sky-900/40 bg-sky-950/10 text-sky-400">
+                                                        <Icon name="user-gear" className="mr-2" /> Tripulación (Operación)
+                                                    </div>
+                                                    <div className="p-3 rounded-lg border border-indigo-900/40 bg-indigo-950/10 text-indigo-400">
+                                                        <Icon name="plate-wheat" className="mr-2" /> Servicio (Cocina)
+                                                    </div>
+                                                    <div className="p-3 rounded-lg border border-red-900/40 bg-red-950/10 text-red-400">
+                                                        <Icon name="triangle-exclamation" className="mr-2" /> Emergencias (Evacuación)
+                                                    </div>
+                                                </div>
+                                                <p className="text-[10px] text-center text-slate-500 mt-6 font-mono">
+                                                    La superposición desordenada de flujos es la causa principal de fallos de diseño y operación.
+                                                </p>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: SANITARY FLOW WIDGET */}
+                                    {currentSlide.layout === "sanitary-flow" && (
+                                        <div className="col-span-12 bg-navy-900/40 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between h-full">
+                                            <div className="flex justify-between items-center border-b border-slate-800/80 pb-4 mb-4">
+                                                <p className="text-xs text-slate-300 font-medium">Interacción de Flujo de Cocina y Pañol de Desechos</p>
+                                                <div className="flex gap-2">
+                                                    <button 
+                                                        onClick={() => setSanitaryStep('clean')}
+                                                        className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition ${
+                                                            sanitaryStep === 'clean' ? 'bg-emerald-500 text-white' : 'bg-navy-800 text-slate-400'
+                                                        }`}
+                                                    >
+                                                        RUTA LIMPIA (Alimentos)
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => setSanitaryStep('dirty')}
+                                                        className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition ${
+                                                            sanitaryStep === 'dirty' ? 'bg-red-500 text-white' : 'bg-navy-800 text-slate-400'
+                                                        }`}
+                                                    >
+                                                        RUTA SUCIA (Residuos)
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {/* Process Flow visualization */}
+                                            <div className="grid grid-cols-4 gap-4 py-4 relative">
+                                                {sanitaryStep === 'clean' ? (
+                                                    <React.Fragment>
+                                                        <div className="bg-emerald-950/20 border border-emerald-900/60 p-4 rounded-xl text-center">
+                                                            <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-2 font-bold">1</div>
+                                                            <h5 className="text-xs font-bold text-white uppercase">Recepción</h5>
+                                                            <p className="text-[10px] text-slate-400 mt-1">Muelle de Carga</p>
+                                                        </div>
+                                                        <div className="bg-emerald-950/20 border border-emerald-900/60 p-4 rounded-xl text-center">
+                                                            <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-2 font-bold">2</div>
+                                                            <h5 className="text-xs font-bold text-white uppercase">Almacén / Gambuza</h5>
+                                                            <p className="text-[10px] text-slate-400 mt-1">Cámaras Frigoríficas</p>
+                                                        </div>
+                                                        <div className="bg-emerald-950/20 border border-emerald-900/60 p-4 rounded-xl text-center">
+                                                            <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-2 font-bold">3</div>
+                                                            <h5 className="text-xs font-bold text-white uppercase">Cocina / Galley</h5>
+                                                            <p className="text-[10px] text-slate-400 mt-1">Preparación de Platos</p>
+                                                        </div>
+                                                        <div className="bg-emerald-950/20 border border-emerald-900/60 p-4 rounded-xl text-center">
+                                                            <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-2 font-bold">4</div>
+                                                            <h5 className="text-xs font-bold text-white uppercase">Comedores</h5>
+                                                            <p className="text-[10px] text-slate-400 mt-1">Servicio de Mesa</p>
+                                                        </div>
+                                                    </React.Fragment>
+                                                ) : (
+                                                    <React.Fragment>
+                                                        <div className="bg-red-950/20 border border-red-900/60 p-4 rounded-xl text-center">
+                                                            <div className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center mx-auto mb-2 font-bold">1</div>
+                                                            <h5 className="text-xs font-bold text-white uppercase">Mesas / Oficios</h5>
+                                                            <p className="text-[10px] text-slate-400 mt-1">Recogida de Sobras</p>
+                                                        </div>
+                                                        <div className="bg-red-950/20 border border-red-900/60 p-4 rounded-xl text-center">
+                                                            <div className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center mx-auto mb-2 font-bold">2</div>
+                                                            <h5 className="text-xs font-bold text-white uppercase">Clasificación</h5>
+                                                            <p className="text-[10px] text-slate-400 mt-1">Separación de Orgánicos</p>
+                                                        </div>
+                                                        <div className="bg-red-950/20 border border-red-900/60 p-4 rounded-xl text-center">
+                                                            <div className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center mx-auto mb-2 font-bold">3</div>
+                                                            <h5 className="text-xs font-bold text-white uppercase">Compactación</h5>
+                                                            <p className="text-[10px] text-slate-400 mt-1">Pañol de Basuras</p>
+                                                        </div>
+                                                        <div className="bg-red-950/20 border border-red-900/60 p-4 rounded-xl text-center">
+                                                            <div className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center mx-auto mb-2 font-bold">4</div>
+                                                            <h5 className="text-xs font-bold text-white uppercase">Incineración</h5>
+                                                            <p className="text-[10px] text-slate-400 mt-1">Eliminación / Descarga</p>
+                                                        </div>
+                                                    </React.Fragment>
+                                                )}
+                                            </div>
+
+                                            <div className="mt-4 p-4 rounded-xl border border-dashed border-red-500/30 bg-red-500/5 flex items-center gap-4">
+                                                <Icon name="ban" className="text-red-500 text-xl" />
+                                                <p className="text-xs text-slate-300">
+                                                    <strong>PROHIBICIÓN SANITARIA DE CRUCE:</strong> La ruta limpia y la ruta sucia no deben coincidir bajo ningún criterio espacial o temporal. Se implementan ascensores independientes y horarios herméticos de separación para garantizarlo.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: FIRE VERTICAL ZONES */}
+                                    {currentSlide.layout === "fire-zones" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-7 space-y-4">
+                                                <p className="text-xs text-slate-300 leading-relaxed">
+                                                    El Convenio Internacional para la Seguridad de la Vida Humana en el Mar <strong>(SOLAS)</strong> dictamina que los buques de pasaje deben subdividirse en zonas verticales principales mediante mamparos estructurales cortafuegos de aislamiento tipo Clase A.
+                                                </p>
+                                                <div className="space-y-2 border-l-2 border-red-500 pl-4 text-xs">
+                                                    <p className="text-slate-400"><strong>Escape por zona:</strong> Como criterio básico, se debe disponer al menos de una escalera de escape por cada extremo o mamparo transversal delimitador de la zona vertical.</p>
+                                                    <p className="text-slate-400"><strong>Cierre automático:</strong> Las puertas cortafuegos deben ser de construcción certificada, con mecanismos sencillos de apertura rápida manual y sistemas de autocierre estanco.</p>
+                                                </div>
+                                            </div>
+                                            <div className="md:col-span-5 relative">
+                                                {/* Fire compartments outline mockup */}
+                                                <div className="w-full h-64 bg-navy-950 border border-slate-800 rounded-2xl p-4 relative overflow-hidden flex flex-col justify-between">
+                                                    <div className="absolute top-4 left-4 text-xs font-mono text-slate-500">Subdivisiones de Seguridad (ZVP)</div>
+                                                    <div className="grid grid-cols-3 gap-2 mt-8 h-32">
+                                                        <div className="border border-dashed border-red-500/50 bg-red-500/5 rounded-lg flex flex-col justify-between p-2">
+                                                            <span className="text-[10px] font-mono text-red-500 uppercase">Zona A</span>
+                                                            <div className="h-1 bg-red-500 rounded"></div>
+                                                        </div>
+                                                        <div className="border border-dashed border-red-500/50 bg-red-500/5 rounded-lg flex flex-col justify-between p-2 animate-pulse">
+                                                            <span className="text-[10px] font-mono text-red-500 uppercase">Zona B</span>
+                                                            <div className="h-1 bg-red-500 rounded"></div>
+                                                        </div>
+                                                        <div className="border border-dashed border-red-500/50 bg-red-500/5 rounded-lg flex flex-col justify-between p-2">
+                                                            <span className="text-[10px] font-mono text-red-500 uppercase">Zona C</span>
+                                                            <div className="h-1 bg-red-500 rounded"></div>
+                                                        </div>
+                                                    </div>
+                                                    <p className="text-[9px] text-center text-slate-500 font-mono mt-2">Cada subdivisión cuenta con escaleras de salida independientes hacia botes.</p>
+                                                </div>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: STAIRS CHART DESIGN */}
+                                    {currentSlide.layout === "stairs-chart" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-5 bg-navy-900/50 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Construcción Geométrica</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed space-y-2">
+                                                        <span>Por facilidad de manufacturación en astillero, es de buena práctica mantener uniforme el ancho del tronco de escalera a lo largo de toda su altura vertical, calculándolo en base al piso superior con mayor afluencia.</span>
+                                                        <br /><br />
+                                                        <span>Los descansos horizontales de paso intermedio no pueden ser inferiores al ancho del tramo, debiendo contar con pasamanos continuos a ambos costados.</span>
+                                                    </p>
+                                                </div>
+                                                <div className="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-400">
+                                                    <Icon name="circle-check" className="text-emerald-500 mr-2" /> Tramo vertical continuo máximo: 3.0 m.
+                                                </div>
+                                            </div>
+                                            <div className="md:col-span-7 space-y-4">
+                                                <div className="bg-navy-950 border border-slate-800 p-4 rounded-xl">
+                                                    <h4 className="text-xs font-mono text-slate-400 uppercase mb-3">Ancho de Escalera por Flujo de Evacuación (mm)</h4>
+                                                    <div className="space-y-2.5 font-mono text-xs">
+                                                        <div className="flex justify-between items-center bg-navy-900/60 p-2 rounded">
+                                                            <span>1 a 10 personas de paso</span>
+                                                            <span className="text-accentOrange font-bold">712 mm</span>
+                                                        </div>
+                                                        <div className="flex justify-between items-center bg-navy-900/60 p-2 rounded">
+                                                            <span>11 a 20 personas de paso</span>
+                                                            <span className="text-accentOrange font-bold">762 mm</span>
+                                                        </div>
+                                                        <div className="flex justify-between items-center bg-navy-900/60 p-2 rounded">
+                                                            <span>21 a 40 personas de paso</span>
+                                                            <span className="text-accentOrange font-bold">864 mm</span>
+                                                        </div>
+                                                        <div className="flex justify-between items-center bg-navy-900/60 p-2 rounded">
+                                                            <span>Más de 60 personas de paso</span>
+                                                            <span className="text-accentOrange font-bold">1118 mm</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: DOORS COMPARATIVE */}
+                                    {currentSlide.layout === "doors-comparison" && (
+                                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+                                            {/* USCG Box */}
+                                            <div className="bg-navy-900/40 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <div className="flex justify-between items-center mb-4">
+                                                        <span className="text-xs font-mono font-bold text-accentOrange uppercase bg-navy-800 px-2.5 py-1 rounded">U.S. Coast Guard (Histórico)</span>
+                                                        <Icon name="shield-halved" className="text-xl text-accentOrange" />
+                                                    </div>
+                                                    <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                                                        Aplica una ecuación de escala geométrica para aforos superiores a los 50 evacuados. Es muy exigente con las vías finales de botes.
+                                                    </p>
+                                                    <div className="bg-navy-950 p-4 rounded-xl border border-slate-800/80 text-center font-mono my-4">
+                                                        <p className="text-[10px] text-slate-500">EXPRESIÓN MATEMÁTICA</p>
+                                                        <p className="text-lg font-bold text-white mt-1">Ancho (mm) = 19.05 * n</p>
+                                                        <p className="text-[9px] text-slate-400 mt-1">n = personas totales que transitan la vía</p>
+                                                    </div>
+                                                </div>
+                                                <div className="border-t border-slate-800 pt-4 font-mono text-xs text-slate-400">
+                                                    Para 80 personas: <strong>1,524 mm</strong> de ancho de puerta.
+                                                </div>
+                                            </div>
+
+                                            {/* Chantiers Box */}
+                                            <div className="bg-navy-900/40 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <div className="flex justify-between items-center mb-4">
+                                                        <span className="text-xs font-mono font-bold text-sky-400 uppercase bg-navy-800 px-2.5 py-1 rounded">Chantiers de l'Atlantique</span>
+                                                        <Icon name="anchor" className="text-xl text-sky-400" />
+                                                    </div>
+                                                    <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                                                        Propuesta de origen francés para dimensionar accesos mediante una proporción lineal simplificada de flujo.
+                                                    </p>
+                                                    <div className="bg-navy-950 p-4 rounded-xl border border-slate-800/80 text-center font-mono my-4">
+                                                        <p className="text-[10px] text-slate-500">EXPRESIÓN MATEMÁTICA</p>
+                                                        <p className="text-lg font-bold text-white mt-1">Ancho (mm) = 10 * n</p>
+                                                        <p className="text-[9px] text-slate-400 mt-1">n = personas que cruzan de forma simultánea</p>
+                                                    </div>
+                                                </div>
+                                                <div className="border-t border-slate-800 pt-4 font-mono text-xs text-slate-400">
+                                                    Para 80 personas: <strong>800 mm</strong> de ancho de puerta.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: ASSEMBLY ZONES */}
+                                    {currentSlide.layout === "assembly-zones" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-5 bg-navy-900/50 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between h-full">
+                                                <div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Análisis de Flujo Continuo</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                                                        El dimensionamiento estático de una puerta o una escalera por separado es insuficiente. El método requiere modelar el recorrido completo del usuario.
+                                                    </p>
+                                                    <div className="bg-navy-950 p-4 rounded-xl border border-slate-800 font-mono text-xs space-y-2">
+                                                        <p className="text-accentOrange font-bold">Fórmula de Área de Espera</p>
+                                                        <p className="text-xl font-bold text-white">S (m²) = N / 10</p>
+                                                        <p className="text-[10px] text-slate-500">N = personas en espera. Asume un estándar mínimo de 0.1 m² por ocupante.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="md:col-span-7 bg-navy-950 border border-slate-800 p-6 rounded-2xl relative">
+                                                <div className="absolute top-4 left-4 text-xs font-mono text-slate-500">Simulación del Método de Chantiers</div>
+                                                <div className="grid grid-cols-3 gap-4 font-mono text-center text-xs pt-4">
+                                                    <div className="p-3 bg-navy-900 border border-slate-800 rounded-lg">
+                                                        <p className="text-accentOrange font-bold text-lg">M1</p>
+                                                        <p className="text-[9px] text-slate-400 mt-1">Personas desalojando el camarote</p>
+                                                    </div>
+                                                    <div className="p-3 bg-navy-900 border border-slate-800 rounded-lg">
+                                                        <p className="text-accentOrange font-bold text-lg">P1</p>
+                                                        <p className="text-[9px] text-slate-400 mt-1">Acumulación de espera en rellano</p>
+                                                    </div>
+                                                    <div className="p-3 bg-navy-900 border border-slate-800 rounded-lg">
+                                                        <p className="text-accentOrange font-bold text-lg">N1</p>
+                                                        <p className="text-[9px] text-slate-400 mt-1">Ocupantes bajando por la escalera</p>
+                                                    </div>
+                                                </div>
+                                                <p className="text-[10px] text-slate-400 leading-relaxed mt-6 border-t border-slate-800/60 pt-4">
+                                                    El análisis secuencial permite detectar de forma matemática si el ancho de la puerta de salida estrangulará el tramo de escalera descendente, evitando aglomeraciones peligrosas.
+                                                </p>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: QUADRANT NEEDED LOCALS */}
+                                    {currentSlide.layout === "needed-locals" && (
+                                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
+                                            {[
+                                                { title: "Soporte Operativo", icon: "user-tie", list: ["Camarotes oficiales", "Oficina técnica", "Aseo de puente", "Oficina de máquinas"] },
+                                                { title: "Seguridad Crítica", icon: "shield-halved", list: ["Hospital / Enfermería", "Grupo de emergencia", "Local de CO2", "Pañol del sello"] },
+                                                { title: "Servicio Común", icon: "utensils", list: ["Cocina central", "Gambuza seca", "Gambuza refrigerada", "Comedores de tripulación"] },
+                                                { title: "Logística y Suministro", icon: "socks", list: ["Lavandería", "Secaderos", "Ropas de agua", "Cuarto de baterías"] }
+                                            ].map((quad, i) => (
+                                                <div key={i} className="bg-navy-900/40 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between">
+                                                    <div>
+                                                        <div className="w-8 h-8 rounded-lg bg-navy-800 flex items-center justify-center text-accentOrange mb-4">
+                                                            <Icon name={quad.icon} />
+                                                        </div>
+                                                        <h4 className="font-montserrat font-bold text-sm text-white mb-3">{quad.title}</h4>
+                                                        <ul className="text-xs text-slate-300 space-y-2">
+                                                            {quad.list.map((item, idx) => (
+                                                                <li key={idx} className="flex gap-2 items-center">
+                                                                    <span className="w-1.5 h-1.5 rounded-full bg-accentOrange/60"></span>
+                                                                    <span>{item}</span>
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: OPTIONAL LOCALS */}
+                                    {currentSlide.layout === "optional-locals" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-6 bg-navy-900/40 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between h-full">
+                                                <div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Criterios de Viabilidad</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                                                        Los locales no obligatorios no se añaden solo por estética o por el espacio remanente. El proyectista debe justificar técnicamente su incorporación basándose en la viabilidad técnica y operativa.
+                                                    </p>
+                                                    <div className="space-y-2.5 font-mono text-xs">
+                                                        <div className="flex justify-between items-center bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <span>¿Incrementa la masa del buque en zonas altas?</span>
+                                                            <span className="text-accentOrange font-bold">Peso Alto</span>
+                                                        </div>
+                                                        <div className="flex justify-between items-center bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <span>¿Exige generadores eléctricos de mayor potencia?</span>
+                                                            <span className="text-accentOrange font-bold">Consumo HVAC</span>
+                                                        </div>
+                                                        <div className="flex justify-between items-center bg-navy-950 p-2.5 rounded border border-slate-800">
+                                                            <span>¿Requiere personal adicional a la tripulación?</span>
+                                                            <span className="text-accentOrange font-bold">Camarotes Extra</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="md:col-span-6 grid grid-cols-2 gap-4">
+                                                {[
+                                                    { title: "Recreación", desc: "Bibliotecas, salas de ocio, cuartos de juego o piscinas.", icon: "gamepad" },
+                                                    { title: "Servicios Hoteleros", desc: "Ascensores para pasaje o personal de Suez.", icon: "elevator" },
+                                                    { title: "Operación de Carga", desc: "Sistemas de control en cubiertas de tanques de carga.", icon: "gauge-high" },
+                                                    { title: "Seguridad Industrial", desc: "Instalaciones dedicadas de gas inerte y espumógenos.", icon: "fire-extinguisher" }
+                                                ].map((opt, idx) => (
+                                                    <div key={idx} className="bg-navy-950 border border-slate-800 p-4 rounded-xl flex flex-col justify-between">
+                                                        <div>
+                                                            <Icon name={opt.icon} className="text-accentOrange text-lg mb-2" />
+                                                            <h5 className="font-bold text-xs text-white uppercase">{opt.title}</h5>
+                                                        </div>
+                                                        <p className="text-[10.5px] text-slate-400 leading-snug mt-2">{opt.desc}</p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: MATRIX INTERACTIVE PROXIMITY */}
+                                    {currentSlide.layout === "matrix-proximity" && (
+                                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-center h-full">
+                                            {/* Left: Matrix Grid */}
+                                            <div className="md:col-span-8 bg-navy-950 border border-slate-800 p-4 rounded-2xl overflow-x-auto">
+                                                <table className="w-full text-left font-mono text-[10.5px]">
+                                                    <thead>
+                                                        <tr className="border-b border-slate-800 text-slate-400">
+                                                            <th className="py-2">Local</th>
+                                                            <th className="py-2 text-center">Cocina</th>
+                                                            <th className="py-2 text-center">Gambuza</th>
+                                                            <th className="py-2 text-center">Camarotes</th>
+                                                            <th className="py-2 text-center">Hospital</th>
+                                                            <th className="py-2 text-center">Lavandería</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y divide-slate-800/50">
+                                                        {[
+                                                            { name: "Cocina central", cells: ["—", "D", "A", "A", "A"] },
+                                                            { name: "Gambuza almacén", cells: ["D", "—", "N", "A", "N"] },
+                                                            { name: "Camarotes pasaje", cells: ["A", "N", "—", "N", "A"] },
+                                                            { name: "Hospital naval", cells: ["A", "A", "N", "—", "A"] },
+                                                            { name: "Lavandería", cells: ["A", "N", "A", "A", "—"] }
+                                                        ].map((row, rIdx) => (
+                                                            <tr key={rIdx} className="hover:bg-navy-900/40">
+                                                                <td className="py-2.5 font-bold text-white">{row.name}</td>
+                                                                {row.cells.map((cell, cIdx) => (
+                                                                    <td 
+                                                                        key={cIdx} 
+                                                                        onClick={() => setActiveMatrixCell({ r: rIdx, c: cIdx, cell, row: row.name })}
+                                                                        className={`py-2.5 text-center cursor-pointer font-bold ${
+                                                                            cell === "D" ? "text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/10" :
+                                                                            cell === "A" ? "text-red-400 bg-red-500/5 hover:bg-red-500/10" :
+                                                                            cell === "N" ? "text-slate-400 bg-slate-500/5 hover:bg-slate-500/10" : "text-slate-600"
+                                                                        }`}
+                                                                    >
+                                                                        {cell}
+                                                                    </td>
+                                                                ))}
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                                <div className="flex gap-4 justify-center mt-3 text-[9px] font-mono">
+                                                    <span className="text-emerald-400">D = Deseable (Proximidad)</span>
+                                                    <span className="text-red-400">A = Aislamiento (Separar)</span>
+                                                    <span className="text-slate-400">N = Neutral</span>
+                                                </div>
+                                            </div>
+
+                                            {/* Right: Relationship Detail Panel */}
+                                            <div className="md:col-span-4 bg-navy-900/50 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between h-full min-h-[220px]">
+                                                {activeMatrixCell ? (
+                                                    <div>
+                                                        <h4 className="text-xs uppercase tracking-wider text-slate-400 font-mono">Detalle de Relación</h4>
+                                                        <p className="text-sm font-bold text-white mt-1 border-b border-slate-800 pb-2">{activeMatrixCell.row}</p>
+                                                        <p className="text-xs text-slate-300 mt-3 leading-relaxed">
+                                                            {activeMatrixCell.cell === "D" && "CONEXIÓN DE SERVICIO DIRECTA: Se requiere proximidad física inmediata para optimizar los tránsitos diarios y el flujo limpio."}
+                                                            {activeMatrixCell.cell === "A" && "AISLAMIENTO ACÚSTICO O SANITARIO: Es crítico separar físicamente estos locales debido a emanación de olores, humedad o niveles elevados de ruido mecánico."}
+                                                            {activeMatrixCell.cell === "N" && "RELACIÓN NEUTRAL: No existe exigencia reglamentaria o funcional directa de proximidad o aislamiento."}
+                                                            {activeMatrixCell.cell === "—" && "Relación interna del mismo local de servicio."}
+                                                        </p>
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex flex-col items-center justify-center h-full text-center py-6 text-slate-500">
+                                                        <Icon name="hand-pointer" className="text-2xl mb-2 text-accentOrange animate-bounce" />
+                                                        <p className="text-xs font-mono">Pulse cualquier coordenada de la matriz para desplegar el análisis técnico de proximidad.</p>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: GARAGES SPECIFICATION */}
+                                    {currentSlide.layout === "garage-blueprint" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-5 bg-navy-900/50 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Diseño Geométrico</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed space-y-2">
+                                                        <span>En buques Ferry, la habilitación de pasajeros convive encima de amplias cubiertas de garaje destinadas a camiones pesados y vehículos articulados de transporte.</span>
+                                                        <br /><br />
+                                                        <span>Estas dimensiones influyen de manera drástica en la altura entre cubiertas de la superestructura, rampas de rodaje, ventilación mecánica de gases de escape y protección contra incendios del buque.</span>
+                                                    </p>
+                                                </div>
+                                                <div className="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-400">
+                                                    <Icon name="triangle-exclamation" className="text-accentOrange mr-2" /> Altura libre de gálibo: 4.5 metros.
+                                                </div>
+                                            </div>
+                                            <div className="md:col-span-7 space-y-4">
+                                                <div className="bg-navy-950 border border-slate-800 p-4 rounded-xl">
+                                                    <h4 className="text-xs font-mono text-slate-400 uppercase mb-3">Requerimientos de Calle de Estacionamiento</h4>
+                                                    <div className="space-y-2.5 font-mono text-xs">
+                                                        <div className="flex justify-between items-center bg-navy-900/60 p-2.5 rounded border border-slate-800/40">
+                                                            <span>Ancho estándar de carril / calle</span>
+                                                            <span className="text-accentOrange font-bold">3.00 m</span>
+                                                        </div>
+                                                        <div className="flex justify-between items-center bg-navy-900/60 p-2.5 rounded border border-slate-800/40">
+                                                            <span>Ventilación de extracción de gases</span>
+                                                            <span className="text-accentOrange font-bold">Extracción Forzada</span>
+                                                        </div>
+                                                        <div className="flex justify-between items-center bg-navy-900/60 p-2.5 rounded border border-slate-800/40">
+                                                            <span>Rutas aisladas para conductores</span>
+                                                            <span className="text-accentOrange font-bold">Escapes Protegidos</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: SURFACE CALCULATOR (Applied Study) */}
+                                    {currentSlide.layout === "surface-calculator" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-5 bg-navy-900/50 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between h-full">
+                                                <div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Simulador de Anteproyecto</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed mb-6">
+                                                        Ajuste la capacidad total de pasajeros del buque Ferry para aplicar de forma dinámica las fórmulas y coeficientes de m² indicadas en el libro base.
+                                                    </p>
+                                                    
+                                                    {/* Control */}
+                                                    <div className="space-y-3 bg-navy-950 p-4 rounded-xl border border-slate-800/80">
+                                                        <div className="flex justify-between text-xs font-mono">
+                                                            <span>Capacidad de Pasajeros:</span>
+                                                            <span className="text-accentOrange font-bold">{calcPassengers} PAX</span>
+                                                        </div>
+                                                        <input 
+                                                            type="range" 
+                                                            min="100" 
+                                                            max="1000" 
+                                                            step="50"
+                                                            value={calcPassengers} 
+                                                            onChange={(e) => setCalcPassengers(parseInt(e.target.value))}
+                                                            className="w-full accent-accentOrange"
+                                                        />
+                                                        <div className="flex justify-between text-[9px] text-slate-500 font-mono">
+                                                            <span>100 PAX</span>
+                                                            <span>1000 PAX</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="bg-navy-950 p-4 rounded-xl border border-slate-800 text-center font-mono mt-4">
+                                                    <p className="text-[10px] text-slate-400 uppercase">SUPERFICIE HABITABLE TOTAL ESTIMADA</p>
+                                                    <p className="text-2xl font-bold text-accentOrange mt-1">{totalArea.toLocaleString()} m²</p>
+                                                    <p className="text-[9px] text-slate-500 mt-1">Suma del programa completo excluyendo cubiertas técnicas</p>
+                                                </div>
+                                            </div>
+
+                                            <div className="md:col-span-7 bg-navy-950 border border-slate-800 p-5 rounded-2xl max-h-[300px] overflow-y-auto">
+                                                <table className="w-full text-left font-mono text-xs">
+                                                    <thead>
+                                                        <tr className="border-b border-slate-800 text-slate-400">
+                                                            <th className="pb-2">Zona de Habilitación</th>
+                                                            <th className="pb-2 text-center">Ratio m²/pax</th>
+                                                            <th className="pb-2 text-right">Área Estimada</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y divide-slate-800/40">
+                                                        <tr>
+                                                            <td className="py-2">Acomodación de Pasaje</td>
+                                                            <td className="text-center">5.0</td>
+                                                            <td className="text-right text-white font-bold">{calculatedAreas.accommodation} m²</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td className="py-2">Espacios Públicos</td>
+                                                            <td className="text-center">4.0</td>
+                                                            <td className="text-right text-white font-bold">{calculatedAreas.publicSpaces} m²</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td className="py-2">Comedores de Pasaje</td>
+                                                            <td className="text-center">1.4</td>
+                                                            <td className="text-right text-white font-bold">{calculatedAreas.dining} m²</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td className="py-2">Cocina central</td>
+                                                            <td className="text-center">0.5</td>
+                                                            <td className="text-right text-white font-bold">{calculatedAreas.galley} m²</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td className="py-2">Aseos públicos</td>
+                                                            <td className="text-center">0.65</td>
+                                                            <td className="text-right text-white font-bold">{calculatedAreas.publicToilets} m²</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: WEIGHTS CALCULATOR (Applied Study) */}
+                                    {currentSlide.layout === "weight-calculator" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-7 bg-navy-950 border border-slate-800 p-5 rounded-2xl max-h-[300px] overflow-y-auto">
+                                                <table className="w-full text-left font-mono text-[11px]">
+                                                    <thead>
+                                                        <tr className="border-b border-slate-800 text-slate-400">
+                                                            <th className="pb-2">Elemento Estructural</th>
+                                                            <th className="pb-2 text-center">Coeficiente</th>
+                                                            <th className="pb-2 text-right">Peso Estimado</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y divide-slate-800/40">
+                                                        <tr>
+                                                            <td className="py-2">Camarotes Pasaje</td>
+                                                            <td className="text-center">100 kg/m²</td>
+                                                            <td className="text-right text-white font-bold">{calculatedWeights.passCabins.weight} t</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td className="py-2">Camarotes Tripulación</td>
+                                                            <td className="text-center">120 kg/m²</td>
+                                                            <td className="text-right text-white font-bold">{calculatedWeights.crewCabins.weight} t</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td className="py-2">Cocina central</td>
+                                                            <td className="text-center">350 kg/m²</td>
+                                                            <td className="text-right text-white font-bold">{calculatedWeights.galley.weight} t</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td className="py-2">Gambuza / Almacenes</td>
+                                                            <td className="text-center">300 kg/m²</td>
+                                                            <td className="text-right text-white font-bold">{calculatedWeights.provision.weight} t</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td className="py-2">Salones</td>
+                                                            <td className="text-center">125 kg/m²</td>
+                                                            <td className="text-right text-white font-bold">{calculatedWeights.saloons.weight} t</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                            <div className="md:col-span-5 bg-navy-900/50 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between h-full">
+                                                <div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Masa total de Habilitación</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                                                        Análisis de peso calculado dinámicamente para el volumen de pasajeros actual (PAX: {calcPassengers}).
+                                                    </p>
+                                                    <div className="bg-navy-950 p-4 rounded-xl border border-slate-800 text-center font-mono my-4">
+                                                        <p className="text-[10px] text-slate-500 uppercase">PESO TOTAL DE COMPLEMENTO</p>
+                                                        <p className="text-2xl font-bold text-accentOrange mt-1">{totalWeight} t</p>
+                                                        <p className="text-[9px] text-slate-400 mt-1">Toneladas métricas calculadas</p>
+                                                    </div>
+                                                </div>
+                                                <p className="text-[10px] text-slate-500 font-mono">
+                                                    Nota: El centro de gravedad de estas masas debe controlarse de forma rigurosa en el balance de estabilidad transversal.
+                                                </p>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {/* LAYOUT: EVACUATION TIMELINE */}
+                                    {currentSlide.layout === "evacuation-timeline" && (
+                                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                                            {[
+                                                { step: "A", title: "Puerta de Escape", limit: "1,524 mm de ancho mínimo", desc: "Calculado mediante la fórmula reglamentaria USCG para un flujo de evacuación de 80 personas." },
+                                                { step: "B", title: "Zona de Reunión / Espera", limit: "8.0 m² de área útil", desc: "Superficie requerida para evitar la congestión de personas previo al embarque final en botes." },
+                                                { step: "C", title: "Escalera Protegida", limit: "1,118 mm de ancho libre", desc: "Dimensión óptima para el flujo continuo descendente de personas sin estrangulamientos." }
+                                            ].map((item, idx) => (
+                                                <div key={idx} className="bg-navy-900/40 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between hover:border-accentOrange/40 transition">
+                                                    <div>
+                                                        <div className="w-8 h-8 rounded-full bg-accentOrange text-white font-mono font-bold flex items-center justify-center mb-4">{item.step}</div>
+                                                        <h4 className="font-montserrat font-bold text-lg text-white mb-1">{item.title}</h4>
+                                                        <span className="text-xs font-mono font-bold text-accentOrange bg-navy-800 px-2 py-0.5 rounded">{item.limit}</span>
+                                                    </div>
+                                                    <p className="text-[11.5px] text-slate-400 leading-snug mt-6 border-t border-slate-800/80 pt-4">{item.desc}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: PSYCHOLOGY CARDS */}
+                                    {currentSlide.layout === "psychology-cards" && (
+                                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
+                                            {[
+                                                { title: "Colores Claros", desc: "Aumentan drásticamente la percepción óptica de amplitud en camarotes interiores pequeños.", bg: "bg-navy-900/40", text: "text-white" },
+                                                { title: "Luz Indirecta", desc: "Dirigida directamente sobre mamparos (paredes) ensancha visualmente la perspectiva de pasillos largos.", bg: "bg-navy-900/40", text: "text-white" },
+                                                { title: "Techos Altos", desc: "Evitan la fatiga espacial. Lámparas suspendidas bajas provocan la sensación de techos oprimidos.", bg: "bg-navy-900/40", text: "text-white" },
+                                                { title: "Moquetas Técnicas", desc: "Disminuyen el ruido de pisadas y la fatiga muscular, pero exigen estrictas clasificaciones cortafuegos.", bg: "bg-navy-900/40", text: "text-white" }
+                                            ].map((card, i) => (
+                                                <div key={i} className={`${card.bg} border border-slate-800 p-5 rounded-2xl flex flex-col justify-between hover:border-accentOrange/30 transition`}>
+                                                    <div>
+                                                        <h4 className={`font-montserrat font-bold text-sm ${card.text} mb-3 border-b border-slate-800 pb-2`}>{card.title}</h4>
+                                                        <p className="text-xs text-slate-300 leading-relaxed">{card.desc}</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: ROADMAP METODOLOGÍA */}
+                                    {currentSlide.layout === "designer-roadmap" && (
+                                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-6 gap-4">
+                                            {[
+                                                { fase: 1, title: "Contrato", desc: "Definir misiones operativas del armador." },
+                                                { fase: 2, title: "Pesos iniciales", desc: "Tanteo de coeficientes de habilitación (kg/m²)." },
+                                                { fase: 3, title: "Layout", desc: "Distribución de locales y tránsitos en plano." },
+                                                { fase: 4, title: "Seguridad", desc: "Compartimentación C.I. y escapes SOLAS." },
+                                                { fase: 5, title: "A accesos", desc: "Alineación de anchos de puertas y escaleras." },
+                                                { fase: 6, title: "Revisión", desc: "Verificación de la estabilidad transversal final." }
+                                            ].map((step) => (
+                                                <div key={step.fase} className="bg-navy-900/50 border border-slate-800 p-4 rounded-xl flex flex-col justify-between hover:border-accentOrange/50 transition">
+                                                    <div>
+                                                        <span className="w-6 h-6 rounded bg-accentOrange/20 text-accentOrange text-xs font-mono font-bold flex items-center justify-center mb-3">FASE {step.fase}</span>
+                                                        <h4 className="font-bold text-xs text-white uppercase">{step.title}</h4>
+                                                    </div>
+                                                    <p className="text-[10.5px] text-slate-400 mt-3 border-t border-slate-800 pt-2 leading-snug">{step.desc}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: RECOMMENDATIONS GRID */}
+                                    {currentSlide.layout === "recommendations-grid" && (
+                                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                                            <div className="bg-navy-900/50 border border-slate-800/80 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <div className="w-10 h-10 rounded-lg bg-navy-800 flex items-center justify-center text-accentOrange mb-4">
+                                                        <Icon name="weight-hanging" />
+                                                    </div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Control de Pesos Altos</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed">
+                                                        Mantener un balance de masas por cada cubierta. El exceso de peso en cubiertas superiores eleva el centro de gravedad (KG) y compromete la estabilidad transversal total del buque.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div className="bg-navy-900/50 border border-slate-800/80 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <div className="w-10 h-10 rounded-lg bg-navy-800 flex items-center justify-center text-accentOrange mb-4">
+                                                        <Icon name="vial-virus" />
+                                                    </div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Segregación de Flujos</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed">
+                                                        No tolerar cruces de rutas entre suministros limpios de alimentación y residuos. Es crítico para la higiene, sanidad naval y certificaciones internacionales de clase.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div className="bg-navy-900/50 border border-slate-800/80 p-6 rounded-2xl flex flex-col justify-between">
+                                                <div>
+                                                    <div className="w-10 h-10 rounded-lg bg-navy-800 flex items-center justify-center text-accentOrange mb-4">
+                                                        <Icon name="wind" />
+                                                    </div>
+                                                    <h3 className="font-montserrat font-bold text-lg text-white mb-2">Montantes de HVAC</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed">
+                                                        Reservar desde el inicio el 4% espacial para el sistema de ventilación. Modificaciones tardías de ductos de climatización reducen gálibos de forma catastrófica.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* LAYOUT: FINAL CONCLUSIONS & CITATION */}
+                                    {currentSlide.layout === "conclusions" && (
+                                        <React.Fragment>
+                                            <div className="md:col-span-6 bg-navy-900/40 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between h-full">
+                                                <div>
+                                                    <h3 className="font-montserrat font-bold text-xl text-white mb-4">El Buque como un Sistema</h3>
+                                                    <p className="text-xs text-slate-300 leading-relaxed space-y-3">
+                                                        <span>La habilitación de un buque no debe concebirse de forma aislada como un ejercicio cosmético de interiorismo.</span>
+                                                        <br /><br />
+                                                        <span>Cada decisión estética de peso, material o volumen repercute en parámetros de ingeniería naval dura: masa total, altura metacéntrica, conductos de climatización y capacidad estructural contra incendios.</span>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div className="md:col-span-6 bg-navy-950 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between h-full">
+                                                <div>
+                                                    <h4 className="text-xs font-mono text-slate-500 uppercase mb-3">Referencia Bibliográfica de Referencia</h4>
+                                                    <p className="text-sm font-bold text-white leading-snug">
+                                                        González de Lema Martínez, F. J. (2007). <span className="text-accentOrange">Habilitación del buque</span> (2.ª edición). A Coruña: Universidade da Coruña, Servizo de Publicacións.
+                                                    </p>
+                                                    <p className="text-xs text-slate-400 mt-2 font-mono">
+                                                        Capítulo VII: "Proyecto de buques", pp. 183–191.
+                                                    </p>
+                                                </div>
+                                                <div className="border-t border-slate-800 pt-4 mt-6">
+                                                    <p className="text-[10px] text-slate-500 font-mono">
+                                                        Nota: Presentación académica elaborada para la cátedra de Proyecto de Buques. Diseñado bajo estándares profesionales internacionales de arquitectura naval.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                </div>
+
+                                {/* BOTTOM BLOCK (ACTION FOOTER) */}
+                                <div className="mt-6 pt-4 border-t border-slate-800/60 flex items-center justify-between text-xs text-slate-500">
+                                    <span>CONGRESO MUNDIAL DE INGENIERÍA NAVAL & ARCHITECTURE</span>
+                                    <span>PROYECTO DELTA • DOCUMENTO VII</span>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
